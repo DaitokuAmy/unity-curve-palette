@@ -8,6 +8,7 @@
 ## Features
 
 - `UnityCurvePaletteConfigData` に `AnimationCurve` を名前付きで保存
+- `UnityCurvePaletteConfigData` から Tween Preset を直接追加可能
 - `Tools/Unity Curve Palette/Create Config Data` から設定アセットを生成
 - 設定アセットは `PlayerSettings.preloadedAssets` に自動登録
 - `AnimationCurve` の右クリックメニューから `Apply From Palette` / `Save To Palette` を実行
@@ -65,6 +66,13 @@ Unity メニューの `Tools > Unity Curve Palette > Create Config Data` を実�
 `CurveName` が重複している場合は Inspector 下部に警告が表示されます。
 
 ![Config Inspector](docs/img/unity_curve_palette_config_inspector.png)
+
+### 3. Tween Preset から追加
+
+`UnityCurvePaletteConfigData` の Inspector では `Add Tween Preset` から、代表的な Tween カーブを直接追加できます。  
+追加されたエントリは `Tween/...` の階層名で保存され、そのまま通常の `AnimationCurve` として編集できます。
+
+![Tween Preset](docs/img/unity_curve_palette_config_tween_preset.png)
 
 ## Editor Workflow
 

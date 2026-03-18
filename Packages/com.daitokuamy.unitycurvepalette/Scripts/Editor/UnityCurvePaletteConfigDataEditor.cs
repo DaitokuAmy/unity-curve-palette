@@ -48,6 +48,8 @@ namespace UnityCurvePalette.Editor {
 
             DrawInspectorHeader();
             EditorGUILayout.Space(8f);
+            DrawTweenPresetButton(config);
+            EditorGUILayout.Space(8f);
             DrawEntriesList();
             EditorGUILayout.Space(8f);
             DrawDuplicateWarnings(duplicateCounts);
@@ -64,6 +66,19 @@ namespace UnityCurvePalette.Editor {
             EditorGUILayout.HelpBox(
                 "AnimationCurve palette entries are managed here. Duplicate names are allowed, but only the first matching entry is offered in Apply From Palette.",
                 MessageType.Info);
+        }
+
+        /// <summary>
+        /// Tween プリセット追加ボタンを描画する
+        /// </summary>
+        /// <param name="config">対象設定アセット</param>
+        private void DrawTweenPresetButton(UnityCurvePaletteConfigData config) {
+            var buttonRect = EditorGUILayout.GetControlRect(false);
+            if (!GUI.Button(buttonRect, "Add Tween Preset")) {
+                return;
+            }
+
+            ShowTweenPresetMenu(buttonRect, config);
         }
 
         /// <summary>
@@ -163,6 +178,7 @@ namespace UnityCurvePalette.Editor {
             entryProperty.FindPropertyRelative("_curve").animationCurveValue = AnimationCurve.Linear(0f, 0f, 1f, 1f);
 
             serializedObject.ApplyModifiedProperties();
+            SelectEntry(index);
         }
 
         /// <summary>
@@ -308,6 +324,54 @@ namespace UnityCurvePalette.Editor {
             if (EditorGUI.EndChangeCheck()) {
                 curveNameProperty.stringValue = nextValue;
             }
+        }
+
+        /// <summary>
+        /// Tween プリセット選択メニューを表示する
+        /// </summary>
+        /// <param name="buttonRect">表示基準矩形</param>
+        /// <param name="config">対象設定アセット</param>
+        private void ShowTweenPresetMenu(Rect buttonRect, UnityCurvePaletteConfigData config) {
+            var menu = new GenericMenu();
+            var presets = TweenCurvePresetFactory.GetPresets();
+
+            for (int i = 0; i < presets.Count; i++) {
+                var preset = presets[i];
+                menu.AddItem(
+                    new GUIContent(preset.MenuPath),
+                    false,
+                    () => AddTweenPreset(config, preset));
+            }
+
+            menu.DropDown(buttonRect);
+        }
+
+        /// <summary>
+        /// 選択した Tween プリセットを設定アセットへ追加する
+        /// </summary>
+        /// <param name="config">対象設定アセット</param>
+        /// <param name="preset">追加するプリセット</param>
+        private void AddTweenPreset(UnityCurvePaletteConfigData config, TweenCurvePresetFactory.TweenCurvePreset preset) {
+            var addedIndex = _entriesProperty.arraySize;
+            Undo.RecordObject(config, "Add Tween Preset");
+            config.AddEntry(preset.CurveName, preset.CreateCurve());
+            EditorUtility.SetDirty(config);
+            AssetDatabase.SaveAssets();
+            serializedObject.Update();
+            SelectEntry(addedIndex);
+            Repaint();
+        }
+
+        /// <summary>
+        /// 指定インデックスのエントリを選択状態にする
+        /// </summary>
+        /// <param name="index">選択する要素インデックス</param>
+        private void SelectEntry(int index) {
+            if (_entriesList == null) {
+                return;
+            }
+
+            _entriesList.index = index;
         }
     }
 }
