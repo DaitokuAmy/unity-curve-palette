@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityCurvePalette;
 
 /// <summary>
 /// サンプルコード
@@ -16,4 +17,8 @@ public class Sample : MonoBehaviour {
 
     [SerializeField]
     private Test _test;
+
+    private void Start() {
+        CurvePalette.GetCurve("Test");
+    }
 }

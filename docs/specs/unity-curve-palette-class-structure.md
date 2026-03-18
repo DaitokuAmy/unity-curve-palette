@@ -24,7 +24,7 @@
   - `AnimationCurve` を保持する
   - 一覧表示、検索、適用時の最小単位になる
 
-### 1.3 `UnityCurvePalette`
+### 1.3 `CurvePalette`
 
 - 種別: static クラス
 - 役割: ランタイムおよび Editor から利用する取得用 API 窓口

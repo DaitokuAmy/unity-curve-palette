@@ -65,13 +65,13 @@ Unity プロジェクト内で `AnimationCurve` をテンプレートとして�
 ### 4.3 Editor 操作導線
 
 - 利用者は専用の型ではなく、Unity 標準の `AnimationCurve` フィールドを利用する
-- `AnimationCurve` に対する操作は、Inspector のコンテキストメニューおよび `PopupWindow` ベースの補助 UI から提供する
+- `AnimationCurve` に対する操作は、Inspector のコンテキストメニューおよび補助 UI から提供する
 - パレット選択 UI でカーブを選択した場合、対象の `AnimationCurve` にその内容を反映する
 
 ### 4.4 Save to Palette
 
 - `AnimationCurve` の右クリックメニューから Save to Palette を実行できる
-- Save to Palette 実行時は、`PopupWindow` でカーブ名を入力するための小窓を表示する
+- Save to Palette 実行時は、カーブ名を入力するための小窓を表示する
 - 小窓で決定した場合は新規パレット項目として保存する
 - 小窓でキャンセルした場合は何も変更しない
 - 保存後はパレットアセットを更新し、必要な永続化処理を行う
@@ -80,7 +80,7 @@ Unity プロジェクト内で `AnimationCurve` をテンプレートとして�
 ### 4.5 Apply From Palette
 
 - `AnimationCurve` に対してパレットから適用する操作を実行できる
-- Apply From Palette 実行時は、`PopupWindow` でパレット一覧を表示する
+- Apply From Palette 実行時は、パレット一覧を表示する
 - 一覧から選択したカーブを対象の `AnimationCurve` に即時反映する
 
 ## 5. 前提
@@ -130,8 +130,8 @@ Unity プロジェクト内で `AnimationCurve` をテンプレートとして�
 
 - `AnimationCurve` のコンテキストメニューから Save to Palette を実行できる
 - `AnimationCurve` のコンテキストメニューから Apply From Palette を実行できる
-- Apply From Palette 実行時はパレット選択用の `PopupWindow` を開ける
-- Save to Palette 実行時は名前入力用の `PopupWindow` を開ける
+- Apply From Palette 実行時はパレット選択用の補助 UI を開ける
+- Save to Palette 実行時は名前入力用の補助 UI を開ける
 - 選択したカーブのキー情報から対応する `AnimationCurve` を取得し、対象フィールドへ値として反映する
 - 設定アセットへのアクセスは、単一パレット前提で内部的に Singleton 的な取得経路を提供する
 

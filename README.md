@@ -1,22 +1,24 @@
-# unity-mobile-haptics
+# Unity Curve Palette
 
-Unity のモバイル向けハプティクス再生ライブラリです。`iOS` と `Android` の差異を吸収し、同じ API で振動を再生できます。
+`AnimationCurve` をプロジェクト内で共有、再利用するための Unity ライブラリです。  
+設定アセットにカーブをまとめて管理し、Inspector 上の `AnimationCurve` からコンテキストメニュー経由で保存と適用を行えます。
+
+![Config Inspector](docs/img/unity_curve_palette_config_inspector.png)
 
 ## Features
 
-- `MobileHaptics.Play(...)` で単発のネイティブハプティクスを再生
-- `MobileHaptics.PlayPulse(...)` で強度と時間を指定する可変制御振動を再生
-- `PlayPulse(..., loop: true)` の戻り値または `MobileHaptics.Stop()` で反復再生を停止
-- `Selection` / `Success` / `Warning` / `Error` をサポート
-- `UnityEditor` 上では Simulation Window で再生状態を視覚的に確認可能
-- 未対応環境では安全に no-op として動作
+- `UnityCurvePaletteConfigData` に `AnimationCurve` を名前付きで保存
+- `Tools/Unity Curve Palette/Create Config Data` から設定アセットを生成
+- 設定アセットは `PlayerSettings.preloadedAssets` に自動登録
+- `AnimationCurve` の右クリックメニューから `Apply From Palette` / `Save To Palette` を実行
+- Apply ウィンドウ上でカーブ一覧、検索、Preview を確認しながら適用
+- 重複キーは許可しつつ、設定アセット Inspector 上で警告表示
+- ランタイムでは `CurvePalette.GetCurve("name")` で取得可能
+- 存在しないキー指定時は安全に Linear カーブを返す
 
 ## Requirements
 
 - Unity `6000.0` 以降
-- 対応プラットフォーム:
-  - `iOS`
-  - `Android`
 
 ## Installation
 
@@ -27,13 +29,13 @@ Unity のモバイル向けハプティクス再生ライブラリです。`iOS`
 3. 以下を入力してインストールする
 
 ```text
-https://github.com/DaitokuAmy/unity-mobile-haptics.git?path=/Packages/com.daitokuamy.unitymobilehaptics
+https://github.com/DaitokuAmy/unity-curve-palette.git?path=/Packages/com.daitokuamy.unitycurvepalette
 ```
 
 バージョンを指定する場合は末尾にタグを付けます。
 
 ```text
-https://github.com/DaitokuAmy/unity-mobile-haptics.git?path=/Packages/com.daitokuamy.unitymobilehaptics#2.0.0
+https://github.com/DaitokuAmy/unity-curve-palette.git?path=/Packages/com.daitokuamy.unitycurvepalette#1.0.0
 ```
 
 ### Install via manifest.json
@@ -43,119 +45,85 @@ https://github.com/DaitokuAmy/unity-mobile-haptics.git?path=/Packages/com.daitok
 ```json
 {
   "dependencies": {
-    "com.daitokuamy.unitymobilehaptics": "https://github.com/DaitokuAmy/unity-mobile-haptics.git?path=/Packages/com.daitokuamy.unitymobilehaptics"
+    "com.daitokuamy.unitycurvepalette": "https://github.com/DaitokuAmy/unity-curve-palette.git?path=/Packages/com.daitokuamy.unitycurvepalette"
   }
 }
 ```
 
-## Quick Start
+## Setup
+
+### 1. Config Data を作成
+
+Unity メニューの `Tools > Unity Curve Palette > Create Config Data` を実行します。  
+`UnityCurvePaletteConfig.asset` が生成され、`preloadedAssets` へ自動登録されます。
+
+同名の設定アセットが既に存在する場合は、新規作成に失敗します。
+
+### 2. カーブを登録
+
+作成した `UnityCurvePaletteConfigData` を開き、`Entries` にカーブを追加します。  
+`CurveName` が重複している場合は Inspector 下部に警告が表示されます。
+
+![Config Inspector](docs/img/unity_curve_palette_config_inspector.png)
+
+## Editor Workflow
+
+### Save To Palette
+
+1. Inspector 上の `AnimationCurve` を右クリック
+2. `Save To Palette` を選択
+3. 表示された小ウィンドウで `Curve Name` を入力
+4. `Save` で設定アセットへ登録
+
+![Save Window](docs/img/unity_curve_palette_save.png)
+
+### Apply From Palette
+
+1. Inspector 上の `AnimationCurve` を右クリック
+2. `Apply From Palette` を選択
+3. 一覧からカーブを確認し、対象の `CurveField` をクリックして適用
+
+Apply ウィンドウでは検索、Preview、Preview インジケータを利用できます。
+
+![Context Menu](docs/img/animation_curve_menu.png)
+
+![Apply Window](docs/img/unity_curve_palette_apply.png)
+
+## Runtime Usage
 
 ```csharp
 using UnityEngine;
-using UnityMobileHaptics;
+using UnityCurvePalette;
 
-public sealed class HapticsExample : MonoBehaviour {
-    private HapticPlaybackHandle _loopHandle;
+public sealed class CurvePaletteExample : MonoBehaviour
+{
+    [SerializeField] private AnimationCurve _curve;
 
-    public void PlaySuccess() {
-        if (!MobileHaptics.IsSupported) {
-            return;
-        }
-
-        MobileHaptics.Play(HapticType.Success);
-    }
-
-    public void PlayPulseLoop() {
-        _loopHandle = MobileHaptics.PlayPulse(0.55f, 0.12f, true);
-    }
-
-    public void StopPulseLoop() {
-        _loopHandle.Stop();
+    private void Awake()
+    {
+        _curve = CurvePalette.GetCurve("UI/FadeIn");
     }
 }
 ```
 
-## API
-
-### `MobileHaptics`
+### Runtime API
 
 ```csharp
-public static class MobileHaptics {
-    public static bool IsSupported { get; }
-
-    public static void Play(HapticType type);
-    public static HapticPlaybackHandle PlayPulse(float intensity, float durationSeconds, bool loop = false);
-    public static void Stop();
-}
-
-public readonly struct HapticPlaybackHandle {
-    public bool IsValid { get; }
-
-    public void Stop();
+public static class CurvePalette
+{
+    public static AnimationCurve GetCurve(string curveName);
 }
 ```
 
-- `IsSupported`
-  - 現在の実行環境でハプティクス再生に対応している場合は `true`
-- `Play(HapticType type)`
-  - 単発のネイティブハプティクスを再生
-- `PlayPulse(float intensity, float durationSeconds, bool loop = false)`
-  - 強度と時間を指定する可変制御振動を再生
-  - `loop = true` の場合は同じ pulse を停止まで反復再生
-- `Stop()`
-  - 再生中の可変制御振動を停止
-- `HapticPlaybackHandle`
-  - `PlayPulse` が返す停止用ハンドル
-  - 上書き再生後や再生完了後は無効化される
+- `GetCurve(string curveName)`
+  - 指定名のカーブを返す
+  - 一致するカーブが存在しない場合は Linear カーブを返す
 
-### `HapticType`
+## Notes
 
-利用できる振動種別は以下です。
-
-- `Selection`
-- `Success`
-- `Warning`
-- `Error`
-
-## Platform Notes
-
-### iOS
-
-- iOS 標準の `UIFeedbackGenerator` 系 API を利用します
-- `PlayPulse` は `Core Haptics` が使えない環境でも動くよう近似再生を行います
-- `loop = true` は無限振動 API ではなく、タイマーによる反復再生です
-- アプリが非アクティブ化またはバックグラウンド遷移した場合は pulse を停止します
-
-### Android
-
-- Android 標準の `Vibrator` / `VibrationEffect` を利用します
-- OS バージョンに応じて利用可能な API を切り替えます
-- `PlayPulse` は振幅と再生時間を指定して動作します
-- `loop = true` は waveform を使った継続再生、または近似動作で実装されます
-
-### Unity Editor
-
-- Editor 上では実機の物理振動は再現しません
-- 代わりに Simulation Window で再生状態を視覚的に確認できます
-
-## Editor Simulation
-
-Unity メニューの `Window > Unity Mobile Haptics > Simulation` からシミュレーションウィンドウを開けます。
-
-Runtime API を呼ぶと、このウィンドウに再生状態が反映されます。実機にデプロイする前の挙動確認や、UI 実装中の導線確認に便利です。
-
-![Editor Simulation](docs/img/ss_haptics_simulation.png)
-
-## Sample
-
-このリポジトリにはサンプルシーンが含まれています。
-
-- Scene: `Assets/Sample/Scenes/sample.unity`
-- Script: `Assets/Sample/Scripts/HapticsSampleController.cs`
-
-サンプルでは各 `HapticType` の単発再生、pulse 再生、loop 再生、停止をボタンから確認できます。
-
-![Sample](docs/img/ss_sample_image.png)
+- `AnimationCurve` 自体を拡張するのではなく、Editor 拡張と設定アセットで運用する
+- `Apply From Palette` では重複キーのうち先頭の 1 件のみを選択候補として扱う
+- `Save To Palette` は新規エントリ追加として保存される
 
 ## License
 

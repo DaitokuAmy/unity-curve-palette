@@ -1,13 +1,11 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace UnityCurvePalette.Editor
-{
+namespace UnityCurvePalette.Editor {
     /// <summary>
     /// カーブ名を受け取りパレットへ保存するウィンドウ
     /// </summary>
-    internal sealed class SaveToPaletteWindow : EditorWindow
-    {
+    internal sealed class SaveToPaletteWindow : EditorWindow {
         private const float DefaultWindowWidth = 320f;
         private const float DefaultWindowHeight = 96f;
 
@@ -19,9 +17,8 @@ namespace UnityCurvePalette.Editor
         /// </summary>
         /// <param name="activatorRect">初期表示位置の基準矩形</param>
         /// <param name="propertyReference">保存元のプロパティ参照</param>
-        public static void Show(Rect activatorRect, AnimationCurveSerializedPropertyReference propertyReference)
-        {
-            SaveToPaletteWindow window = CreateInstance<SaveToPaletteWindow>();
+        public static void Show(Rect activatorRect, AnimationCurveSerializedPropertyReference propertyReference) {
+            var window = CreateInstance<SaveToPaletteWindow>();
             window.titleContent = new GUIContent("Save Curve");
             window.minSize = new Vector2(DefaultWindowWidth, DefaultWindowHeight);
             window.maxSize = new Vector2(DefaultWindowWidth, DefaultWindowHeight);
@@ -35,25 +32,23 @@ namespace UnityCurvePalette.Editor
             window.Focus();
         }
 
-        private void OnGUI()
-        {
+        /// <summary>
+        /// ウィンドウ GUI を描画する
+        /// </summary>
+        private void OnGUI() {
             EditorGUILayout.LabelField("Save To Palette", EditorStyles.boldLabel);
             _curveName = EditorGUILayout.TextField("Curve Name", _curveName);
             EditorGUILayout.Space(6f);
 
-            using (new EditorGUILayout.HorizontalScope())
-            {
+            using (new EditorGUILayout.HorizontalScope()) {
                 GUILayout.FlexibleSpace();
 
-                if (GUILayout.Button("Cancel", GUILayout.Width(80f)))
-                {
+                if (GUILayout.Button("Cancel", GUILayout.Width(80f))) {
                     Close();
                 }
 
-                using (new EditorGUI.DisabledScope(string.IsNullOrWhiteSpace(_curveName)))
-                {
-                    if (GUILayout.Button("Save", GUILayout.Width(80f)))
-                    {
+                using (new EditorGUI.DisabledScope(string.IsNullOrWhiteSpace(_curveName))) {
+                    if (GUILayout.Button("Save", GUILayout.Width(80f))) {
                         Save();
                         Close();
                     }
@@ -61,11 +56,12 @@ namespace UnityCurvePalette.Editor
             }
         }
 
-        private void Save()
-        {
-            UnityCurvePaletteConfigData config = UnityCurvePaletteConfigData.Instance;
-            if (config == null)
-            {
+        /// <summary>
+        /// 入力済みのカーブ名で現在のカーブを保存する
+        /// </summary>
+        private void Save() {
+            var config = UnityCurvePaletteConfigData.Instance;
+            if (config == null) {
                 EditorUtility.DisplayDialog(
                     "Save To Palette",
                     "UnityCurvePaletteConfigData is not loaded.",
@@ -73,8 +69,7 @@ namespace UnityCurvePalette.Editor
                 return;
             }
 
-            if (!_propertyReference.TryGetProperty(out SerializedObject _, out SerializedProperty property))
-            {
+            if (!_propertyReference.TryGetProperty(out SerializedObject _, out SerializedProperty property)) {
                 return;
             }
 
