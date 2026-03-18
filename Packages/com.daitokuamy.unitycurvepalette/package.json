@@ -1,0 +1,13 @@
+{
+    "name": "com.daitokuamy.unitycurvepalette",
+    "displayName": "Unity Curve Palette",
+    "version": "1.0.0",
+    "unity": "6000.0",
+    "license" : "MIT",
+    "dependencies": { },
+    "author": {
+        "name": "Hironori Ito",
+        "url": "https://github.com/DaitokuAmy"
+    },
+    "description": "A centralized palette to save, manage, and reuse AnimationCurve templates across your project."
+}
